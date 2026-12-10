@@ -40,6 +40,13 @@ function formatHeaderDate(): string {
   });
 }
 
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good Morning!';
+  if (hour < 17) return 'Good Afternoon!';
+  return 'Good Evening!';
+}
+
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [previousTab, setPreviousTab] = useState<TabId>('home');
@@ -148,7 +155,11 @@ export const App: React.FC = () => {
     init();
   }, [loadLocalData, pullFromServer, syncToServer]);
 
-  const totalConsumedMl = logs.reduce((sum, l) => sum + l.amountMl, 0);
+  const logsTotalMl = logs.reduce((sum, l) => sum + l.amountMl, 0);
+  const doneWaterRoutinesMl = routines
+    .filter((r) => r.category === 'water' && r.status === 'done')
+    .reduce((sum, r) => sum + (r.amountMl || 0), 0);
+  const totalConsumedMl = Math.max(logsTotalMl, doneWaterRoutinesMl);
   const pendingCount = routines.filter((r) => r.status !== 'done').length;
 
   const handleAddWater = async (amountMl: number) => {
@@ -346,7 +357,7 @@ export const App: React.FC = () => {
             ) : (
               <>
                 <div className="greeting-row">
-                  <h1 className="greeting-title">Good Morning!</h1>
+                  <h1 className="greeting-title">{getGreeting()}</h1>
                   <span className="date-pill">{formatHeaderDate()}</span>
                 </div>
                 <p className="greeting-sub">Let&apos;s take care of your health today.</p>

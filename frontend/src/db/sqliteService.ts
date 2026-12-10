@@ -536,6 +536,15 @@ class OfflineSqliteService {
     date: string,
     serverData: {
       goals: { dailyWaterGoalMl: number; bottleCapacityMl: number };
+      hydration?: {
+        logs: Array<{
+          id: string;
+          amountMl: number;
+          logDate: string;
+          source: string;
+          loggedAt: string;
+        }>;
+      };
       routines: Array<{
         id: string;
         title: string;
@@ -558,6 +567,18 @@ class OfflineSqliteService {
     );
 
     if (this.db) {
+      if (serverData.hydration?.logs) {
+        await this.db.run(
+          'DELETE FROM hydration_logs WHERE logDate = ? AND synced = 1',
+          [date],
+        );
+        for (const l of serverData.hydration.logs) {
+          await this.db.run(
+            'INSERT OR REPLACE INTO hydration_logs (id, amountMl, logDate, source, loggedAt, synced) VALUES (?, ?, ?, ?, ?, 1)',
+            [l.id, l.amountMl, l.logDate || date, l.source, l.loggedAt],
+          );
+        }
+      }
       await this.db.run(
         'DELETE FROM routine_items WHERE routineDate = ? AND synced = 1',
         [date],

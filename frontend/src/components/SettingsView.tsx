@@ -145,40 +145,30 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <div className="input-group" style={{ marginTop: 14 }}>
           <label className="input-label">Daily water target (ml)</label>
-          <input
-            type="number"
-            className="text-input"
-            value={dailyGoalMl}
-            readOnly
-          />
+          <div className="text-input" style={{ color: '#5c6e65' }}>
+            {dailyGoalMl}
+          </div>
         </div>
 
         <div className="input-group">
           <label className="input-label">Bottle capacity (ml)</label>
-          <input
-            type="number"
-            className="text-input"
-            value={bottleCapacityMl}
-            readOnly
-          />
+          <div className="text-input" style={{ color: '#5c6e65' }}>
+            {bottleCapacityMl}
+          </div>
         </div>
 
         <div className="input-group">
           <label className="input-label">Wake-up time</label>
-          <input
-            className="text-input"
-            value={wakeTime}
-            readOnly
-          />
+          <div className="text-input" style={{ color: '#5c6e65' }}>
+            {wakeTime}
+          </div>
         </div>
 
         <div className="input-group">
           <label className="input-label">Sleep time</label>
-          <input
-            className="text-input"
-            value={sleepTime}
-            readOnly
-          />
+          <div className="text-input" style={{ color: '#5c6e65' }}>
+            {sleepTime}
+          </div>
         </div>
 
         <hr

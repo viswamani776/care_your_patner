@@ -126,7 +126,9 @@ export const App: React.FC = () => {
         );
         setUserRoutines(latestRoutines);
       }
-      setStatusMsg((prev) => (prev === 'Failed to fetch' ? null : prev));
+      setStatusMsg((prev) =>
+        prev === 'Failed to fetch' || prev === 'Refreshing...' ? null : prev,
+      );
     } catch (err) {
       setStatusMsg(err instanceof Error ? err.message : 'Failed to load data');
     }
@@ -753,7 +755,13 @@ export const App: React.FC = () => {
   const selectedUser =
     users.find((u) => u.id === selectedUserId) ?? users[0] ?? null;
 
-  const totalWater = selectedUser?.todayWaterMl ?? overview?.totalWaterMl ?? 0;
+  const doneWaterMl = userRoutines
+    .filter((r) => r.category === 'water' && r.status === 'done')
+    .reduce((sum, r) => sum + (r.amountMl || 0), 0);
+  const totalWater = Math.max(
+    selectedUser?.todayWaterMl ?? overview?.totalWaterMl ?? 0,
+    doneWaterMl,
+  );
   const goalWater = selectedUser?.dailyWaterGoalMl ?? 3700;
   const doneCount = userRoutines.filter((r) => r.status === 'done').length;
   const totalCount = userRoutines.length;
@@ -769,15 +777,14 @@ export const App: React.FC = () => {
     .slice(0, 2)
     .toUpperCase();
 
-  const weeklyAdherence = [
-    { day: 'M', pct: 0, isToday: false },
-    { day: 'T', pct: Number(completionPct) || 0, isToday: true },
-    { day: 'W', pct: 0, isToday: false },
-    { day: 'T', pct: 0, isToday: false },
-    { day: 'F', pct: 0, isToday: false },
-    { day: 'S', pct: 0, isToday: false },
-    { day: 'S', pct: 0, isToday: false },
-  ];
+  const jsDay = new Date().getDay(); // 0=Sun..6=Sat
+  const todayIdx = jsDay === 0 ? 6 : jsDay - 1;
+  const dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const weeklyAdherence = dayLetters.map((day, idx) => ({
+    day,
+    pct: idx === todayIdx ? Number(completionPct) || 0 : 0,
+    isToday: idx === todayIdx,
+  }));
 
   const nutritionItems = userRoutines.filter(
     (r) => r.category === 'meal' || r.category === 'juice',
@@ -809,15 +816,28 @@ export const App: React.FC = () => {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="icon-circle-btn"
-          aria-label="Admin Profile & Logout"
-          onClick={() => setShowLogoutModal(true)}
-          style={{ color: '#126349' }}
-        >
-          {initials}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button
+            type="button"
+            className="icon-circle-btn"
+            aria-label="Refresh Admin Data"
+            onClick={() => {
+              setStatusMsg('Refreshing...');
+              void loadAdminData();
+            }}
+          >
+            <RefreshCw size={16} />
+          </button>
+          <button
+            type="button"
+            className="icon-circle-btn"
+            aria-label="Admin Profile & Logout"
+            onClick={() => setShowLogoutModal(true)}
+            style={{ color: '#126349' }}
+          >
+            {initials}
+          </button>
+        </div>
       </header>
 
       <div className="admin-content">
@@ -826,6 +846,26 @@ export const App: React.FC = () => {
         {/* HOME TAB */}
         {activeTab === 'home' && (
           <>
+            {users.length > 1 && (
+              <div className="card" style={{ padding: '10px 14px' }}>
+                <label style={{ fontSize: 11, fontWeight: 700, color: '#5c6e65' }}>
+                  Viewing User
+                </label>
+                <select
+                  className="text-input"
+                  style={{ marginTop: 4 }}
+                  value={selectedUserId}
+                  onChange={(e) => setSelectedUserId(e.target.value)}
+                >
+                  {users.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      @{u.username} ({u.name}) — {u.todayWaterMl ?? 0} ml
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             {/* 2x2 KPI Grid */}
             <div className="kpi-grid-2x2">
               <div className="kpi-card">

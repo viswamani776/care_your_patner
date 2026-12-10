@@ -226,6 +226,17 @@ class ApiClient {
   async getDashboard(date: string): Promise<{
     date: string;
     goals: { dailyWaterGoalMl: number; bottleCapacityMl: number };
+    hydration: {
+      totalConsumedMl: number;
+      remainingMl: number;
+      logs: Array<{
+        id: string;
+        amountMl: number;
+        logDate: string;
+        source: string;
+        loggedAt: string;
+      }>;
+    };
     routines: Array<{
       id: string;
       title: string;
