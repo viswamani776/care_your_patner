@@ -26,10 +26,15 @@ object AlarmScheduler {
 
         val isExact = canScheduleExactAlarms(context)
         if (isExact) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    alarm.triggerAtMillis,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                val showIntent = PendingIntent.getActivity(
+                    context,
+                    alarm.reminderId.hashCode() + 20,
+                    Intent(context, AlarmActivity::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                alarmManager.setAlarmClock(
+                    AlarmManager.AlarmClockInfo(alarm.triggerAtMillis, showIntent),
                     pendingIntent
                 )
             } else {

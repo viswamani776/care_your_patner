@@ -259,10 +259,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         <div>
           <div className="metric-title">Fresh Juice</div>
           <div className="metric-value">
-            {nextJuice ? formatTime12h(nextJuice.scheduledTime) : '04:00 PM'}
+            {nextJuice ? formatTime12h(nextJuice.scheduledTime) : '—'}
           </div>
           <div className="metric-sub">
-            {nextJuice?.amountMl ?? 250} ml {nextJuice?.subtitle || 'Pomegranate Juice'}
+            {nextJuice
+              ? `${nextJuice.amountMl ?? 250} ml ${nextJuice.title}`
+              : 'No juice assigned'}
           </div>
         </div>
         <div className="metric-icon-badge badge-amber">

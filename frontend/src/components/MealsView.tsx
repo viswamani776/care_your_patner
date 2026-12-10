@@ -69,10 +69,10 @@ export const MealsView: React.FC<MealsViewProps> = ({
           </span>
 
           <h2 className="card-title" style={{ marginTop: 10 }}>
-            Pomegranate Juice
+            {juiceItem.title}
           </h2>
           <p className="section-sub" style={{ marginTop: 4, fontSize: 12 }}>
-            {juiceItem.amountMl ?? 250} ml · Assigned by Admin · Separate from plain water
+            {juiceItem.amountMl ?? 250} ml · {juiceItem.subtitle || 'Assigned by Admin'} · Separate from plain water
           </p>
 
           {juiceItem.status === 'done' ? (

@@ -557,9 +557,11 @@ class OfflineSqliteService {
       serverData.goals.bottleCapacityMl,
     );
 
-    if (serverData.routines.length === 0) return;
-
     if (this.db) {
+      await this.db.run(
+        'DELETE FROM routine_items WHERE routineDate = ? AND synced = 1',
+        [date],
+      );
       for (const r of serverData.routines) {
         await this.db.run(
           'INSERT OR REPLACE INTO routine_items (id, title, category, amountMl, scheduledTime, subtitle, routineDate, status, completedAt, snoozedUntil, notifyEnabled, synced) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',

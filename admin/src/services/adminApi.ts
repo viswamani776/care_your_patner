@@ -39,7 +39,10 @@ export interface AdminRoutineItem {
 
 class AdminApiClient {
   getBaseUrl(): string {
-    return localStorage.getItem(API_BASE_KEY) || 'http://localhost:3000/api';
+    return (
+      localStorage.getItem(API_BASE_KEY) ||
+      'https://harifurnitures.in/care-api/api'
+    );
   }
 
   getStoredAdmin(): AdminUser | null {

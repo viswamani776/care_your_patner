@@ -5,7 +5,10 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.setGlobalPrefix('api');
+  const prefix =
+    process.env.API_PREFIX ||
+    (process.env.NODE_ENV === 'production' ? 'care-api/api' : 'api');
+  app.setGlobalPrefix(prefix);
   app.enableCors({
     origin: true,
     credentials: true,
